@@ -1,45 +1,45 @@
 {
   "schemaVersion": 1,
   "package": "swift-ai-elevenlabs",
-  "version": "1.3.2",
-  "releaseID": "weekly-upstream-20261129",
+  "version": "1.4.0",
+  "releaseID": "weekly-upstream-20261206",
   "source": {
-    "commit": "7f1e3b6e828e63edba852168f3fbc7c2152de2ef",
-    "baseCommit": "7f1e3b6e828e63edba852168f3fbc7c2152de2ef",
+    "commit": "dc8154cc9d43964f83fbcb91c9378b3be992c0f9",
+    "baseCommit": "dc8154cc9d43964f83fbcb91c9378b3be992c0f9",
     "workingTree": false,
-    "inputsSHA256": "7b87daacc31cbe46864627971576e9bbc663756ee41617776d89e8f269e36151"
+    "inputsSHA256": "88a3578f186faee06c0e0a35568011f2f5dc3dace80922669b8772a51934a37a"
   },
   "dependencies": [
     {
       "package": "swift-ai-core",
-      "from": "1.2.0"
+      "from": "1.9.0"
     }
   ],
   "changes": [
     {
-      "id": "weekly-upstream-20261129",
-      "notes": "Refresh the native request identity. Published runtime bundle differences are limited to the version stamp and package metadata. Declarations and exact test snapshots are unchanged. Reviewed npm @ai-sdk/elevenlabs 3.0.88 to 3.0.90. Offline validation passed with 56 owning packages, 3839 reported owning tests, 1761 compatibility tests and 55 tooling tests. The source audit records matching-release changes and retained coverage gaps. Paid provider calls were skipped.",
-      "compatibility": "Source-compatible request identity refresh."
+      "id": "weekly-upstream-20261206",
+      "notes": "Expose the published model capability lookup and align the native npm request identity. Upstream evidence reviewed against @ai-sdk/elevenlabs 3.0.93.",
+      "compatibility": "Additive Swift interfaces and model capabilities with a compatible dependency range. Minimums increase for swift-ai-core 1.2.0 to 1.9.0."
     }
   ],
   "canonicalDirectory": "Packages/swift-ai-elevenlabs",
   "upstream": [
     {
       "name": "@ai-sdk/elevenlabs",
-      "reviewedVersion": "3.0.90",
+      "reviewedVersion": "3.0.93",
       "ledgerKind": "provider",
-      "evidence": "`AIProviders.elevenLabs`, `ElevenLabsSpeechModel`, `ElevenLabsTranscriptionModel`, `ElevenLabsProviderTests.swift`; 2026-11-29 delta: Docs/Archive/WeeklyUpstreamAudit20261129.json",
+      "evidence": "`AIProviders.elevenLabs`, `ElevenLabsSpeechModel`, `ElevenLabsTranscriptionModel`, `ElevenLabsProviderTests.swift`; 2026-12-06 delta: Docs/Archive/WeeklyUpstreamAudit20261206.json",
       "reviewStatus": "imported-reviewed-with-gaps",
-      "archiveIntegrity": "sha512-ns20r/vI/bnsjxVhaUZKjJtC8LQAGwgSaubGx4qTckWXKLNEXeQQZjcK5mZ1KdJ/16L4bsIGMAc0NNJzHdK/dQ==",
-      "sourceRef": "npm:@ai-sdk/elevenlabs@3.0.90",
-      "testRef": "0411a13df36b20bf6c67c82c1056e99d0e48257b",
+      "archiveIntegrity": "sha512-5FFVtC7WYTrUDWbFtQ9qc0hSp/RDOzmdpDyoose9IHa+0qyqfurEMCYiC8izjCYW+60OASKYkUJ6CuSrXQnnXw==",
+      "sourceRef": "npm:@ai-sdk/elevenlabs@3.0.93",
+      "testRef": "e09573d2b8cf418dc03fe5f2a70ee4278ab2a864",
       "testRefRelationship": "matching-release",
       "contractFamilies": [
         "ProviderV4",
         "SpeechModelV4",
         "TranscriptionModelV4"
       ],
-      "contractReview": "2026-11-29 examined published source, wire and declaration changes against the exact release test files. See Docs/Archive/WeeklyUpstreamAudit20261129.json for translated cases, unchanged coverage and limits."
+      "contractReview": "Reviewed the published archive and the matching-release behavior delta. The referenced audit records current translations and retained historical coverage limits."
     }
   ],
   "note": "Independent port. Imported test refs and contract review gaps retain their original status; export is not new upstream parity proof.",
@@ -58,7 +58,7 @@
     },
     {
       "canonicalPath": "Packages/swift-ai-elevenlabs/Porting/map.json",
-      "sha256": "b2c03a518b6ae864492068ec1f3c552f08827c684a27b0bd4b0597c69670e03a"
+      "sha256": "6ca056d98e30b86eb7234792de467697254bb7289363fe09566740c3820222ab"
     },
     {
       "canonicalPath": "Packages/swift-ai-elevenlabs/README.md",
@@ -74,7 +74,7 @@
     },
     {
       "canonicalPath": "Packages/swift-ai-elevenlabs/Sources/SwiftAIElevenLabs/ElevenLabsProvider.swift",
-      "sha256": "468d6feaef2968d14f1fcf9bf91baa9a74a767035c1e04554793e7e49791f737"
+      "sha256": "eb69045bfa1c48afc7996795801296dfd3fc25b7f4af6e5397ce3ef830d87047"
     },
     {
       "canonicalPath": "Packages/swift-ai-elevenlabs/Sources/SwiftAIElevenLabs/ElevenLabsSpeechTimestamps.swift",
@@ -89,8 +89,12 @@
       "sha256": "2c8931b6d77691db7d034c8ea2c7786ab852768d66850bcfcf293723a1696583"
     },
     {
+      "canonicalPath": "Packages/swift-ai-elevenlabs/Sources/SwiftAIElevenLabs/PublishedModelCapabilities.swift",
+      "sha256": "c3cfb2260387f7805c47c330e5aa57ace1659f8e06b959847efcd939d9d85d6a"
+    },
+    {
       "canonicalPath": "Packages/swift-ai-elevenlabs/Tests/SwiftAIElevenLabsTests/ElevenLabsProviderTests.swift",
-      "sha256": "5847aeb0c1672b56f04e1b04a25b6cac65b96e4485a0d32076c1d1654510060d"
+      "sha256": "9435faa909d6711daa116f1462d9128739d21836a87324dfbb89e19b8cd70385"
     },
     {
       "canonicalPath": "Packages/swift-ai-elevenlabs/Tests/SwiftAIElevenLabsTests/ElevenLabsSpeechDialogueStreamParityTests.swift",

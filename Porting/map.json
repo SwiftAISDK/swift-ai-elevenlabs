@@ -25,7 +25,8 @@
       "Sources/SwiftAIElevenLabs/ElevenLabsProvider.swift",
       "Sources/SwiftAIElevenLabs/ElevenLabsSpeechTimestamps.swift",
       "Sources/SwiftAIElevenLabs/ElevenLabsStreamingSpeechModel.swift",
-      "Sources/SwiftAIElevenLabs/ElevenLabsTranscriptionParsing.swift"
+      "Sources/SwiftAIElevenLabs/ElevenLabsTranscriptionParsing.swift",
+      "Sources/SwiftAIElevenLabs/PublishedModelCapabilities.swift"
     ],
     "tests": [
       "Tests/SwiftAIElevenLabsTests/ElevenLabsProviderTests.swift",
