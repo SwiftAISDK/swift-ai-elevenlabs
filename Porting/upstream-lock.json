@@ -3,20 +3,20 @@
   "packages": [
     {
       "name": "@ai-sdk/elevenlabs",
-      "reviewedVersion": "3.0.93",
+      "reviewedVersion": "3.0.97",
       "ledgerKind": "provider",
-      "evidence": "`AIProviders.elevenLabs`, `ElevenLabsSpeechModel`, `ElevenLabsTranscriptionModel`, `ElevenLabsProviderTests.swift`; 2026-12-06 delta: Docs/Archive/WeeklyUpstreamAudit20261206.json",
+      "evidence": "`AIProviders.elevenLabs`, `ElevenLabsSpeechModel`, `ElevenLabsTranscriptionModel`, `ElevenLabsProviderTests.swift`; 2026-12-13 delta: Docs/Archive/WeeklyUpstreamAudit20261213.json",
       "reviewStatus": "imported-reviewed-with-gaps",
-      "archiveIntegrity": "sha512-5FFVtC7WYTrUDWbFtQ9qc0hSp/RDOzmdpDyoose9IHa+0qyqfurEMCYiC8izjCYW+60OASKYkUJ6CuSrXQnnXw==",
-      "sourceRef": "npm:@ai-sdk/elevenlabs@3.0.93",
-      "testRef": "e09573d2b8cf418dc03fe5f2a70ee4278ab2a864",
+      "archiveIntegrity": "sha512-/CHRbztINmqtB2BRoaicAjMRD/ZGVizOyZxzoOHrYUv4hxobj+ZaTvQ4B1aHeG4Z6OT2j6xCkpKtfgNC46bd9g==",
+      "sourceRef": "npm:@ai-sdk/elevenlabs@3.0.97",
+      "testRef": "2c6308e770ace7cbce9d83e953e123571b5119ba",
       "testRefRelationship": "matching-release",
       "contractFamilies": [
         "ProviderV4",
         "SpeechModelV4",
         "TranscriptionModelV4"
       ],
-      "contractReview": "Reviewed the published archive and the matching-release behavior delta. The referenced audit records current translations and retained historical coverage limits."
+      "contractReview": "Published JavaScript is identical after normalizing the package version. Refresh the @ai-sdk/elevenlabs request identity to 3.0.97."
     }
   ]
 }
