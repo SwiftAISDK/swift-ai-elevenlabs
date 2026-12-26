@@ -7,8 +7,7 @@ import Testing
 
 // Translated from the doGenerate block of
 // packages/elevenlabs/src/elevenlabs-transcription-model.test.ts.
-// The doStream (Scribe v2 Realtime) block is not translated: ElevenLabs
-// realtime transcription is a documented deferred gap in this port.
+// The doStream cases use the socket fixtures in ElevenLabsScribeLiveTests.
 
 /// Copy of src/__fixtures__/elevenlabs-transcription.json.
 let elevenLabsTranscriptionFixture = #"""
@@ -100,8 +99,10 @@ struct ElevenLabsTranscriptionParityTests {
         #expect(result.segments.count == 11)
         #expect(result.segments[1] == TranscriptionSegment(text: " ", startSecond: 0.479, endSecond: 0.499))
         #expect(result.responseMetadata.modelID == "scribe_v1")
-        // zod strips unknown keys such as logprob from provider metadata.
-        #expect(result.providerMetadata["elevenlabs"]?["words"]?[0] == ["text": "Hello", "start": 0.199, "end": 0.479, "type": "word", "speaker_id": "speaker_0"])
+        #expect(result.providerMetadata["elevenlabs"]?["words"]?[0] == ["text": "Hello", "start": 0.199, "end": 0.479, "type": "word", "speaker_id": "speaker_0", "logprob": 0])
+        #expect(result.providerMetadata["elevenlabs"]?["languageProbability"] == 0.8905608654022217)
+        #expect(result.providerMetadata["elevenlabs"]?["transcriptionId"] == "dRgXxwt3SzzliHA3nDAQ")
+        #expect(result.usage == nil)
     }
 
     @Test func preservesWordMetadataInProviderMetadata() async throws {
@@ -113,7 +114,7 @@ struct ElevenLabsTranscriptionParityTests {
         let body: JSONValue = ["language_code": "eng", "language_probability": 1, "text": "hi (laughter)", "words": words]
         let (model, _) = try transcriptionModel("scribe_v1", jsonResponse(String(decoding: try encodeJSONBody(body), as: UTF8.self)))
         let result = try await model.transcribe(.init(audio: Data([1]), mimeType: "audio/wav", providerOptions: ["elevenlabs": ["diarize": true]]))
-        #expect(result.providerMetadata == ["elevenlabs": ["words": words]])
+        #expect(result.providerMetadata == ["elevenlabs": ["words": words, "languageProbability": 1]])
     }
 
     @Test func passesProviderOptionsCorrectly() async throws {
@@ -162,6 +163,49 @@ struct ElevenLabsTranscriptionParityTests {
             #expect(error.message == "A model with model_id 'scribe_v1' was not found. (model_not_found)")
             #expect(error.statusCode == 404)
             #expect(error.responseBody.contains("req_test_transcription"))
+        }
+    }
+}
+
+@Test func elevenLabsScribeV3BatchOptionsAndCredits() async throws {
+    let audio = Data([1])
+    for (id, codes) in [("scribe_v3", ["es", "fr"]), ("scribe_v2", ["es"]), ("scribe_v1", ["es"]), ("scribe_v9", ["es"])] {
+        let body: JSONValue = ["language_code": "en", "language_probability": 1, "text": id == "scribe_v3" ? "We expect forty-two people." : "We expect 42 people."]
+        let (model, transport) = try transcriptionModel(id, jsonResponse(String(decoding: try encodeJSONBody(body), as: UTF8.self)))
+        let result = try await model.transcribe(.init(audio: audio, mimeType: "audio/wav", providerOptions: [
+            "elevenlabs": ["languageCode": "en", "numbersFormat": "words", "secondaryLanguageCodes": .array(codes)]
+        ]))
+        let fields = elevenLabsMultipartFields(await transport.requests().first?.body)
+        #expect(fields.first?.1 == id)
+        let unsupported = id == "scribe_v2" || id == "scribe_v1"
+        #expect(fields.first(where: { $0.0 == "numbers_format" })?.1 == (unsupported ? nil : "words"))
+        #expect(fields.filter { $0.0 == "secondary_language_codes" }.map(\.1) == (unsupported ? [] : codes))
+        let expected = ["numbersFormat", "secondaryLanguageCodes"].map {
+            AIWarning(type: "unsupported", feature: "providerOptions.elevenlabs.\($0)", message: "\(id) does not support \($0), so it was not sent.")
+        }
+        #expect(result.warnings == (unsupported ? expected : []))
+    }
+    for cost in ["7", "n/a", ""] {
+        let (model, _) = try transcriptionModel("scribe_v1", jsonResponse(elevenLabsTranscriptionFixture, headers: ["character-cost": cost]))
+        let result = try await model.transcribe(.init(audio: audio, mimeType: "audio/wav"))
+        #expect(result.usage == (cost == "7" ? ["credits": 7] : nil))
+    }
+    let (live, transport) = try transcriptionModel("scribe_v3_live")
+    await #expect(throws: AIError.self) { _ = try await live.transcribe(.init(audio: audio, mimeType: "audio/wav")) }
+    #expect(await transport.requests().isEmpty)
+}
+
+@Test func elevenLabsScribeV3Capabilities() throws {
+    for id in ["scribe_v3", "scribe_v2", "scribe_v1", "scribe_v3_live", "scribe_v2_realtime"] {
+        let endpoint = try #require(elevenLabsModelCapabilities(id)?.endpoints["transcription"])
+        let streaming = id == "scribe_v3_live" || id == "scribe_v2_realtime"
+        #expect(endpoint.capabilities["transcription"]?.boolValue == !streaming)
+        #expect(endpoint.capabilities["streaming"]?.boolValue == streaming)
+        #expect(endpoint.capabilities["turnPrediction"]?.boolValue == (id == "scribe_v3_live"))
+        #expect(endpoint.capabilities["timestamps"]?.boolValue == streaming)
+        #expect(endpoint.capabilities["languageDetection"]?.boolValue == streaming)
+        for option in ["numbersFormat", "secondaryLanguageCodes"] {
+            #expect(endpoint.providerOptions?[option]?.support == (id == "scribe_v3" ? .supported : .unsupported))
         }
     }
 }

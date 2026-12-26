@@ -1,45 +1,45 @@
 {
   "schemaVersion": 1,
   "package": "swift-ai-elevenlabs",
-  "version": "1.4.1",
-  "releaseID": "weekly-upstream-20261213",
+  "version": "1.5.0",
+  "releaseID": "weekly-upstream-20261226",
   "source": {
-    "commit": "3952c6803df060bf4bbf729b0908717f1228a11b",
-    "baseCommit": "3952c6803df060bf4bbf729b0908717f1228a11b",
+    "commit": "de4bb67254b318779294899983b4e5a98763f260",
+    "baseCommit": "de4bb67254b318779294899983b4e5a98763f260",
     "workingTree": false,
-    "inputsSHA256": "f7b6b85f01b82b790b836c46ecfdfcb546ac740f0ac3cef007baba4143dfd606"
+    "inputsSHA256": "424cac97e85355c293be45c1bcdd3ef6a08b370de9a384694957c29e7a03ae53"
   },
   "dependencies": [
     {
       "package": "swift-ai-core",
-      "from": "1.9.0"
+      "from": "2.0.0"
     }
   ],
   "changes": [
     {
-      "id": "weekly-upstream-20261213",
-      "notes": "Refresh the @ai-sdk/elevenlabs request identity to 3.0.97.",
-      "compatibility": "The version in the provider User-Agent changes. The request body and public API are unchanged."
+      "id": "weekly-upstream-20261226",
+      "notes": "Add Scribe v3 batch options and realtime transcription with v2 Realtime and v3 Live. Preserve follow-up events and retryability on provider failures.",
+      "compatibility": "Use streamingTranscriptionModel for realtime IDs. Batch calls retain their existing model selection. Requires SwiftAI core 2.0.0."
     }
   ],
   "canonicalDirectory": "Packages/swift-ai-elevenlabs",
   "upstream": [
     {
       "name": "@ai-sdk/elevenlabs",
-      "reviewedVersion": "3.0.97",
+      "reviewedVersion": "3.0.104",
       "ledgerKind": "provider",
-      "evidence": "`AIProviders.elevenLabs`, `ElevenLabsSpeechModel`, `ElevenLabsTranscriptionModel`, `ElevenLabsProviderTests.swift`; 2026-12-13 delta: Docs/Archive/WeeklyUpstreamAudit20261213.json",
+      "evidence": "Packages/swift-ai-elevenlabs/Porting/map.json and the package test suite. Matching-release comparison for 3.0.97 to 3.0.104.",
       "reviewStatus": "imported-reviewed-with-gaps",
-      "archiveIntegrity": "sha512-/CHRbztINmqtB2BRoaicAjMRD/ZGVizOyZxzoOHrYUv4hxobj+ZaTvQ4B1aHeG4Z6OT2j6xCkpKtfgNC46bd9g==",
-      "sourceRef": "npm:@ai-sdk/elevenlabs@3.0.97",
-      "testRef": "2c6308e770ace7cbce9d83e953e123571b5119ba",
+      "archiveIntegrity": "sha512-hE9QVTdcoZCqNjEXsaWb8lDLMiTRHWGlG0TXZ/+uaF4iJKaJl9DqRSVZsEwu/qh3cmJsnuiy7Jl2pZmrdlqKrg==",
+      "sourceRef": "npm:@ai-sdk/elevenlabs@3.0.104",
+      "testRef": "a57710c493348f2f5f67140938910ea2d23fbfee",
       "testRefRelationship": "matching-release",
       "contractFamilies": [
         "ProviderV4",
         "SpeechModelV4",
         "TranscriptionModelV4"
       ],
-      "contractReview": "Published JavaScript is identical after normalizing the package version. Refresh the @ai-sdk/elevenlabs request identity to 3.0.97."
+      "contractReview": "Scribe v3 batch and v3 Live with transcript metadata, speaker merges, bounded follow-ups, redaction completeness, cancellation, and retry classification. Swift reports socket failures with AIStreamingTranscriptionError and the provider event."
     }
   ],
   "note": "Independent port. Imported test refs and contract review gaps retain their original status; export is not new upstream parity proof.",
@@ -58,7 +58,7 @@
     },
     {
       "canonicalPath": "Packages/swift-ai-elevenlabs/Porting/map.json",
-      "sha256": "6ca056d98e30b86eb7234792de467697254bb7289363fe09566740c3820222ab"
+      "sha256": "fbe0306387995bda5d96dec49831123e85e2644fea5a7caa56f6747dc5f105db"
     },
     {
       "canonicalPath": "Packages/swift-ai-elevenlabs/README.md",
@@ -66,7 +66,7 @@
     },
     {
       "canonicalPath": "Packages/swift-ai-elevenlabs/Sources/SwiftAIElevenLabs/ElevenLabsAudioModels.swift",
-      "sha256": "8004bdf445db5b8e468d9a4db36e8540f2fa4311dea04d3695455dfc36df2281"
+      "sha256": "f2397ea48aa105709ca1117ac17ed185943c00a3d4ce192fa0890a9de0b50c01"
     },
     {
       "canonicalPath": "Packages/swift-ai-elevenlabs/Sources/SwiftAIElevenLabs/ElevenLabsExtendedAudioModels.swift",
@@ -74,7 +74,7 @@
     },
     {
       "canonicalPath": "Packages/swift-ai-elevenlabs/Sources/SwiftAIElevenLabs/ElevenLabsProvider.swift",
-      "sha256": "6c69cd7beb183764c9f92bc4007f0a8cd2173b12faa13c287c054cb82ae788cb"
+      "sha256": "f568cda150c2105e18c6e72b4da4b2d8caec2f23f930616b55dcdab6a1fd231e"
     },
     {
       "canonicalPath": "Packages/swift-ai-elevenlabs/Sources/SwiftAIElevenLabs/ElevenLabsSpeechTimestamps.swift",
@@ -85,16 +85,24 @@
       "sha256": "5192507b2c863b1934ca9e99d0a7e19e88b10626e1cc14894a5d78be9ea09250"
     },
     {
+      "canonicalPath": "Packages/swift-ai-elevenlabs/Sources/SwiftAIElevenLabs/ElevenLabsStreamingTranscription.swift",
+      "sha256": "d185f6495578e1637ffb61ead6305ee3a9c8d50aee1c6433424656ac9c65ab7c"
+    },
+    {
       "canonicalPath": "Packages/swift-ai-elevenlabs/Sources/SwiftAIElevenLabs/ElevenLabsTranscriptionParsing.swift",
-      "sha256": "2c8931b6d77691db7d034c8ea2c7786ab852768d66850bcfcf293723a1696583"
+      "sha256": "990a138a01f674f9118b7e40a0647a69c38fdc5de29a0641bf31c7c133567d63"
     },
     {
       "canonicalPath": "Packages/swift-ai-elevenlabs/Sources/SwiftAIElevenLabs/PublishedModelCapabilities.swift",
-      "sha256": "71397a78bfb6de34d8dc406bb923407570aa4219543c734241d15b74f91f997e"
+      "sha256": "514619ea0069e25f36582015837e27f1e0c591593e06ddfb353f1650d3002fde"
     },
     {
       "canonicalPath": "Packages/swift-ai-elevenlabs/Tests/SwiftAIElevenLabsTests/ElevenLabsProviderTests.swift",
-      "sha256": "db822ef75143612dc10f14fc44a441b38a43d98cd0792906c2c06bbafff35bc9"
+      "sha256": "627aa831ae1547d82c5029eaee4c116a44f3206feb93d5e698b433596e72c158"
+    },
+    {
+      "canonicalPath": "Packages/swift-ai-elevenlabs/Tests/SwiftAIElevenLabsTests/ElevenLabsScribeLiveTests.swift",
+      "sha256": "4887912a07cb03d6efd81ab63f7d013b33ff6a221970d0c9271575f73aa4e2eb"
     },
     {
       "canonicalPath": "Packages/swift-ai-elevenlabs/Tests/SwiftAIElevenLabsTests/ElevenLabsSpeechDialogueStreamParityTests.swift",
@@ -110,7 +118,7 @@
     },
     {
       "canonicalPath": "Packages/swift-ai-elevenlabs/Tests/SwiftAIElevenLabsTests/ElevenLabsTranscriptionParityTests.swift",
-      "sha256": "c5776e3dbb7211c5ad1e04c57b1eff3edf68a1dd776f8c0d8d2451d6340f74bc"
+      "sha256": "ddc67253a3c61b00a2b2aeec93cae2c76d177dfa46994d4f8493559877ac215e"
     },
     {
       "canonicalPath": "Packages/swift-ai-elevenlabs/Tests/SwiftAIElevenLabsTests/FixtureDownloadTransport.swift",

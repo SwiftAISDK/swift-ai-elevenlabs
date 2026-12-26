@@ -11,6 +11,7 @@ public struct ElevenLabsProviderSettings: Sendable {
     public var headers: [String: String]
     public var queryParams: [String: String]
     public var transport: any AITransport
+    public var webSocketTransport: any AIDuplexWebSocketTransport = URLSessionDuplexWebSocketTransport.shared
 
     public init(apiKey: String? = nil, apiKeyProvider: (@Sendable () async throws -> String)? = nil, baseURL: String? = nil, headers: [String: String] = [:],
                 queryParams: [String: String] = [:], transport: any AITransport = URLSessionTransport.shared) {
@@ -23,6 +24,7 @@ public final class ElevenLabsProvider: AIProvider, Sendable {
     public let providerID = "elevenlabs"
     public let supportedCapabilities: Set<ModelCapability> = [.transcription, .speech, .audioGeneration, .audioTransformation, .dubbing]
     private let config: ElevenLabsModelConfiguration
+    private let webSocketTransport: any AIDuplexWebSocketTransport
 
     public init(configuration: ElevenLabsProviderSettings = .init()) throws {
         var resolvedSettings = configuration
@@ -37,11 +39,12 @@ public final class ElevenLabsProvider: AIProvider, Sendable {
         }
         var headers = normalizeHeaders(configuration.headers)
         headers["xi-api-key"] = headers["xi-api-key"] ?? "\(key)"
-        headers = withUserAgentSuffix(headers, "ai-sdk-elevenlabs/3.0.97")
+        headers = withUserAgentSuffix(headers, "ai-sdk-elevenlabs/3.0.104")
         let baseURL = withoutTrailingSlash(configuration.baseURL ?? "https://api.elevenlabs.io")
         let http = AIProviderHTTPClient(providerID: "elevenlabs", headers: headers, transport: configuration.transport, credentialResolver: credentialResolver,
             url: { _, path in try providerURL("\(baseURL)\(path)", queryParams: configuration.queryParams) })
         config = ElevenLabsModelConfiguration(http: http, baseURL: baseURL)
+        webSocketTransport = configuration.webSocketTransport
     }
 
     public func languageModel(_ modelID: String) throws -> any LanguageModel {
@@ -57,11 +60,19 @@ public final class ElevenLabsProvider: AIProvider, Sendable {
     }
 
     public func transcriptionModel(_ modelID: String) throws -> any TranscriptionModel {
-        ElevenLabsTranscriptionModel(modelID: modelID, config: config)
+        ElevenLabsTranscriptionModel(modelID: modelID, config: config, webSocketTransport: webSocketTransport)
+    }
+
+    public func streamingTranscriptionModel(_ modelID: String) throws -> any StreamingTranscriptionModel {
+        ElevenLabsTranscriptionModel(modelID: modelID, config: config, webSocketTransport: webSocketTransport)
+    }
+
+    public func streamingTranscription(_ modelID: String) throws -> any StreamingTranscriptionModel {
+        try streamingTranscriptionModel(modelID)
     }
 
     public func speechModel(_ modelID: String) throws -> any SpeechModel {
-        ElevenLabsSpeechModel(modelID: modelID, config: config)
+        ElevenLabsSpeechModel(modelID: modelID, config: config, webSocketTransport: webSocketTransport)
     }
 
     public func videoModel(_ modelID: String) throws -> any VideoModel {

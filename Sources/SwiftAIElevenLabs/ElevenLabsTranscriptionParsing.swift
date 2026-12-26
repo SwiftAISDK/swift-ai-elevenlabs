@@ -21,11 +21,11 @@ func elevenLabsTranscriptionDuration(from raw: JSONValue) -> Double? {
 }
 
 /// Projects a response word onto the upstream zod schema, which strips
-/// unknown keys (for example `logprob`) from `providerMetadata.elevenlabs.words`.
+/// unknown keys while retaining word probabilities in `providerMetadata.elevenlabs.words`.
 func elevenLabsSchemaWord(_ word: JSONValue) -> JSONValue {
     guard let object = word.objectValue else { return word }
     var output: [String: JSONValue] = [:]
-    for key in ["text", "type", "start", "end", "speaker_id"] { if let value = object[key] { output[key] = value } }
+    for key in ["text", "type", "start", "end", "speaker_id", "logprob"] { if let value = object[key] { output[key] = value } }
     if let characters = object["characters"] {
         output["characters"] = characters.arrayValue.map { items in
             .array(items.map { character in

@@ -22,6 +22,6 @@
         "description": "API key, sent in the `xi-api-key` header. Required unless passed in settings."
       }
     ],
-    "notes": "ElevenLabs text-to-speech (including WebSocket streaming and multi-speaker dialogue) and Scribe speech-to-text. The provider also exposes music, sound effects, voice changer, voice isolator and dubbing."
+    "notes": "ElevenLabs text-to-speech (including WebSocket streaming and multi-speaker dialogue) and Scribe speech-to-text, including Scribe v2 Realtime and v3 Live over WebSocket. The provider also exposes music, sound effects, voice changer, voice isolator and dubbing."
   }
 ]

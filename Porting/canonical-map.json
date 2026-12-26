@@ -10,7 +10,9 @@
       ],
       "tests": [
         "packages/elevenlabs/src/elevenlabs-error.test.ts",
+        "packages/elevenlabs/src/elevenlabs-model-capabilities.test.ts",
         "packages/elevenlabs/src/elevenlabs-music-response.test.ts",
+        "packages/elevenlabs/src/elevenlabs-speech-model-options.test-d.ts",
         "packages/elevenlabs/src/elevenlabs-speech-model.test.ts",
         "packages/elevenlabs/src/elevenlabs-speech-stream.test.ts",
         "packages/elevenlabs/src/elevenlabs-transcription-model.test.ts",
@@ -25,11 +27,13 @@
       "Packages/swift-ai-elevenlabs/Sources/SwiftAIElevenLabs/ElevenLabsProvider.swift",
       "Packages/swift-ai-elevenlabs/Sources/SwiftAIElevenLabs/ElevenLabsSpeechTimestamps.swift",
       "Packages/swift-ai-elevenlabs/Sources/SwiftAIElevenLabs/ElevenLabsStreamingSpeechModel.swift",
+      "Packages/swift-ai-elevenlabs/Sources/SwiftAIElevenLabs/ElevenLabsStreamingTranscription.swift",
       "Packages/swift-ai-elevenlabs/Sources/SwiftAIElevenLabs/ElevenLabsTranscriptionParsing.swift",
       "Packages/swift-ai-elevenlabs/Sources/SwiftAIElevenLabs/PublishedModelCapabilities.swift"
     ],
     "tests": [
       "Packages/swift-ai-elevenlabs/Tests/SwiftAIElevenLabsTests/ElevenLabsProviderTests.swift",
+      "Packages/swift-ai-elevenlabs/Tests/SwiftAIElevenLabsTests/ElevenLabsScribeLiveTests.swift",
       "Packages/swift-ai-elevenlabs/Tests/SwiftAIElevenLabsTests/ElevenLabsSpeechDialogueStreamParityTests.swift",
       "Packages/swift-ai-elevenlabs/Tests/SwiftAIElevenLabsTests/ElevenLabsSpeechModelParityTests.swift",
       "Packages/swift-ai-elevenlabs/Tests/SwiftAIElevenLabsTests/ElevenLabsSpeechStreamParityTests.swift",
@@ -50,5 +54,5 @@
       "reason": "Preserve Swift async/await, Sendable, Foundation transport and existing documented gaps; see Docs/CoreV6Parity.md and PortingStatus.md."
     }
   ],
-  "reviewNote": "2026-11-08: published @ai-sdk/elevenlabs 3.0.76..3.0.81 source, declarations and matching-release tests reviewed independently. Native transcription sourceUrl provider option replaces multipart file. Delta review is not a claim of whole-provider parity; existing documented gaps remain. 2026-11-14: each changed published source/declaration and exact-release test delta is reviewed separately in Docs/WeeklyUpstreamAudit20261114.json; native catalog policies retained where equivalent, headers synchronized and TogetherAI schema routing extended. Existing gaps remain."
+  "reviewNote": "2026-11-08: published @ai-sdk/elevenlabs 3.0.76..3.0.81 source, declarations and matching-release tests reviewed independently. Native transcription sourceUrl provider option replaces multipart file. Delta review is not a claim of whole-provider parity; existing documented gaps remain. 2026-11-14: each changed published source/declaration and exact-release test delta is reviewed separately in Docs/WeeklyUpstreamAudit20261114.json; native catalog policies retained where equivalent, headers synchronized and TogetherAI schema routing extended. Existing gaps remain. Scribe v3 batch and v3 Live with transcript metadata, speaker merges, bounded follow-ups, redaction completeness, cancellation, and retry classification. Swift reports socket failures with AIStreamingTranscriptionError and the provider event."
 }

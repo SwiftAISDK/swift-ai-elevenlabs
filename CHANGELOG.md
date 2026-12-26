@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.4.1
+## 1.5.0
 
-- Refresh the @ai-sdk/elevenlabs request identity to 3.0.97.
-  Compatibility: The version in the provider User-Agent changes. The request body and public API are unchanged.
+- Add Scribe v3 batch options and realtime transcription with v2 Realtime and v3 Live. Preserve follow-up events and retryability on provider failures.
+  Compatibility: Use streamingTranscriptionModel for realtime IDs. Batch calls retain their existing model selection. Requires SwiftAI core 2.0.0.

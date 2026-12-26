@@ -3,20 +3,20 @@
   "packages": [
     {
       "name": "@ai-sdk/elevenlabs",
-      "reviewedVersion": "3.0.97",
+      "reviewedVersion": "3.0.104",
       "ledgerKind": "provider",
-      "evidence": "`AIProviders.elevenLabs`, `ElevenLabsSpeechModel`, `ElevenLabsTranscriptionModel`, `ElevenLabsProviderTests.swift`; 2026-12-13 delta: Docs/Archive/WeeklyUpstreamAudit20261213.json",
+      "evidence": "Packages/swift-ai-elevenlabs/Porting/map.json and the package test suite. Matching-release comparison for 3.0.97 to 3.0.104.",
       "reviewStatus": "imported-reviewed-with-gaps",
-      "archiveIntegrity": "sha512-/CHRbztINmqtB2BRoaicAjMRD/ZGVizOyZxzoOHrYUv4hxobj+ZaTvQ4B1aHeG4Z6OT2j6xCkpKtfgNC46bd9g==",
-      "sourceRef": "npm:@ai-sdk/elevenlabs@3.0.97",
-      "testRef": "2c6308e770ace7cbce9d83e953e123571b5119ba",
+      "archiveIntegrity": "sha512-hE9QVTdcoZCqNjEXsaWb8lDLMiTRHWGlG0TXZ/+uaF4iJKaJl9DqRSVZsEwu/qh3cmJsnuiy7Jl2pZmrdlqKrg==",
+      "sourceRef": "npm:@ai-sdk/elevenlabs@3.0.104",
+      "testRef": "a57710c493348f2f5f67140938910ea2d23fbfee",
       "testRefRelationship": "matching-release",
       "contractFamilies": [
         "ProviderV4",
         "SpeechModelV4",
         "TranscriptionModelV4"
       ],
-      "contractReview": "Published JavaScript is identical after normalizing the package version. Refresh the @ai-sdk/elevenlabs request identity to 3.0.97."
+      "contractReview": "Scribe v3 batch and v3 Live with transcript metadata, speaker merges, bounded follow-ups, redaction completeness, cancellation, and retry classification. Swift reports socket failures with AIStreamingTranscriptionError and the provider event."
     }
   ]
 }

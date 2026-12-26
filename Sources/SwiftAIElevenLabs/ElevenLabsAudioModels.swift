@@ -119,19 +119,24 @@ public final class ElevenLabsSpeechModel: StreamingSpeechModel, @unchecked Senda
     }
 }
 
-public final class ElevenLabsTranscriptionModel: TranscriptionModel, @unchecked Sendable {
+public final class ElevenLabsTranscriptionModel: TranscriptionModel, StreamingTranscriptionModel, Sendable {
     public let providerID = "elevenlabs.transcription"
     public let modelID: String
-    private let config: ElevenLabsModelConfiguration
+    let config: ElevenLabsModelConfiguration
+    let webSocketTransport: any AIDuplexWebSocketTransport
 
-    public init(modelID: String, config: ElevenLabsModelConfiguration) {
+    public convenience init(modelID: String, config: ElevenLabsModelConfiguration) {
+        self.init(modelID: modelID, config: config, webSocketTransport: URLSessionDuplexWebSocketTransport.shared)
+    }
+
+    public init(modelID: String, config: ElevenLabsModelConfiguration, webSocketTransport: any AIDuplexWebSocketTransport) {
         self.modelID = modelID
         self.config = config
+        self.webSocketTransport = webSocketTransport
     }
 
     public func transcribe(_ request: AudioTranscriptionRequest) async throws -> TranscriptionResult {
-        // Upstream: scribe_v2_realtime is streaming-only (UnsupportedFunctionalityError).
-        guard modelID != "scribe_v2_realtime" else {
+        guard !["scribe_v2_realtime", "scribe_v3_live"].contains(modelID) else {
             throw AIError.invalidArgument(argument: "model", message: "'non-streaming transcription with \(modelID)' functionality not supported.")
         }
         let options = try elevenLabsProviderOptions(from: request)
@@ -154,6 +159,17 @@ public final class ElevenLabsTranscriptionModel: TranscriptionModel, @unchecked 
         if let language = options["languageCode"]?.stringValue ?? options["language_code"]?.stringValue {
             form.appendField(name: "language_code", value: language)
         }
+        for (key, field) in [("numbersFormat", "numbers_format"), ("secondaryLanguageCodes", "secondary_language_codes")] {
+            guard let value = options[key], value != .null else { continue }
+            if elevenLabsModelCapabilities(modelID)?.endpoints["transcription"]?.providerOptions?[key]?.support == .unsupported {
+                warnings.append(.init(type: "unsupported", feature: "providerOptions.elevenlabs.\(key)",
+                                      message: "\(modelID) does not support \(key), so it was not sent."))
+                continue
+            }
+            for item in value.arrayValue ?? [value] {
+                if let text = item.stringValue { form.appendField(name: field, value: text) }
+            }
+        }
         // Upstream field order: language_code, tag_audio_events, num_speakers,
         // timestamps_granularity, file_format; extraBody keys follow, sorted.
         for (key, field) in [("tagAudioEvents", "tag_audio_events"), ("numSpeakers", "num_speakers"),
@@ -164,7 +180,7 @@ public final class ElevenLabsTranscriptionModel: TranscriptionModel, @unchecked 
         }
         for key in options.keys.sorted() {
             switch key {
-            case "languageCode", "language_code", "diarize", "sourceUrl", "streaming",
+            case "languageCode", "language_code", "diarize", "sourceUrl", "streaming", "numbersFormat", "secondaryLanguageCodes",
                  "tagAudioEvents", "numSpeakers", "timestampsGranularity", "fileFormat":
                 continue
             default:
@@ -186,16 +202,23 @@ public final class ElevenLabsTranscriptionModel: TranscriptionModel, @unchecked 
         let raw = try response.jsonValue()
         try elevenLabsValidateTranscriptionResponse(raw)
         let segments = elevenLabsTranscriptionSegments(from: raw)
-        return TranscriptionResult(
+        var metadata: [String: JSONValue] = ["languageProbability": raw["language_probability"] ?? .null]
+        if let id = raw["transcription_id"]?.stringValue { metadata["transcriptionId"] = .string(id) }
+        if let words = raw["words"]?.arrayValue { metadata["words"] = .array(words.map(elevenLabsSchemaWord)) }
+        var result = TranscriptionResult(
             text: raw["text"]?.stringValue ?? "",
             rawValue: raw,
             segments: segments,
             language: raw["language_code"]?.stringValue,
             durationInSeconds: raw["audio_duration_secs"]?.doubleValue ?? elevenLabsTranscriptionDuration(from: raw),
             warnings: warnings,
-            providerMetadata: raw["words"]?.arrayValue.map { ["elevenlabs": .object(["words": .array($0.map(elevenLabsSchemaWord))])] } ?? [:],
+            providerMetadata: ["elevenlabs": .object(metadata)],
             responseMetadata: aiResponseMetadata(from: raw, response: response, modelID: modelID)
         )
+        if let value = response.headerValue("character-cost"), let credits = Double(value), credits.isFinite {
+            result.usage = ["credits": .number(credits)]
+        }
+        return result
     }
 }
 
@@ -318,7 +341,7 @@ func elevenLabsValidateSpeechProviderOptions(_ options: [String: JSONValue]) thr
     return output
 }
 
-private func elevenLabsValidateTranscriptionProviderOptions(_ options: [String: JSONValue]) throws -> [String: JSONValue] {
+func elevenLabsValidateTranscriptionProviderOptions(_ options: [String: JSONValue]) throws -> [String: JSONValue] {
     var output: [String: JSONValue] = [:]
     for (key, value) in options where elevenLabsTranscriptionProviderOptionKeys.contains(key) {
         if value == .null {
@@ -326,6 +349,14 @@ private func elevenLabsValidateTranscriptionProviderOptions(_ options: [String: 
             continue
         }
         switch key {
+        case "numbersFormat":
+            guard ["digits", "words"].contains(value.stringValue ?? "") else {
+                throw AIError.invalidArgument(argument: "providerOptions.elevenlabs.numbersFormat", message: "Expected digits or words.")
+            }
+        case "secondaryLanguageCodes":
+            guard value.arrayValue?.allSatisfy({ $0.stringValue != nil }) == true else {
+                throw AIError.invalidArgument(argument: "providerOptions.elevenlabs.secondaryLanguageCodes", message: "Expected an array of language codes.")
+            }
         case "languageCode", "sourceUrl":
             try elevenLabsRequireString(value, argument: "providerOptions.elevenlabs.\(key)", message: "ElevenLabs \(key) must be a string.")
         case "streaming":
@@ -352,7 +383,7 @@ private func elevenLabsValidateTranscriptionProviderOptions(_ options: [String: 
     return output
 }
 
-/// Validates `streaming` like upstream's schema even though batch transcription ignores it.
+/// Both batch and realtime requests validate the nested streaming options.
 private func elevenLabsValidateRealtimeTranscriptionOptions(_ value: JSONValue) throws {
     func invalid(_ key: String) -> AIError {
         .invalidArgument(argument: "providerOptions.elevenlabs.streaming.\(key)", message: "Invalid ElevenLabs realtime transcription option \(key).")
@@ -367,9 +398,15 @@ private func elevenLabsValidateRealtimeTranscriptionOptions(_ value: JSONValue) 
     for (key, item) in object where item != .null {
         switch key {
         case "commitStrategy":
-            guard ["manual", "vad"].contains(item.stringValue ?? "") else { throw invalid(key) }
-        case "enableLogging", "filterBackgroundAudio", "includeLanguageDetection", "includeTimestamps", "noVerbatim":
+            guard ["manual", "vad", "turn_prediction"].contains(item.stringValue ?? "") else { throw invalid(key) }
+        case "diarize", "multilangMode", "enableLogging", "filterBackgroundAudio", "includeLanguageDetection", "includeTimestamps", "noVerbatim":
             guard item.boolValue != nil else { throw invalid(key) }
+        case "entityDetection", "entityRedaction":
+            guard item.stringValue != nil || item.arrayValue?.allSatisfy({ $0.stringValue != nil }) == true else { throw invalid(key) }
+        case "entityRedactionMode":
+            guard ["redacted", "entity_type", "enumerated_entity_type"].contains(item.stringValue ?? "") else { throw invalid(key) }
+        case "transcriptEdit":
+            guard let text = item.stringValue, (1...2000).contains(text.utf16.count) else { throw invalid(key) }
         case "keyterms":
             guard let terms = item.arrayValue, terms.count <= 50,
                   terms.allSatisfy({ $0.stringValue.map { $0.utf16.count <= 20 } == true }) else { throw invalid(key) }
@@ -404,6 +441,7 @@ private let elevenLabsSpeechProviderOptionKeys: Set<String> = [
 ]
 
 private let elevenLabsTranscriptionProviderOptionKeys: Set<String> = [
+    "numbersFormat", "secondaryLanguageCodes",
     "sourceUrl",
     "languageCode",
     "tagAudioEvents",
@@ -423,6 +461,9 @@ private let elevenLabsTranscriptionProviderOptionDefaults: [String: JSONValue] =
 ]
 
 private func elevenLabsValidateTranscriptionResponse(_ raw: JSONValue) throws {
+    if let id = raw["transcription_id"], id != .null, id.stringValue == nil {
+        throw AIError.invalidResponse(provider: "elevenlabs.transcription", message: "Invalid transcription_id.")
+    }
     if let duration = raw["audio_duration_secs"], duration != .null, duration.doubleValue == nil {
         throw AIError.invalidResponse(provider: "elevenlabs.transcription", message: "ElevenLabs audio_duration_secs must be a number or null.")
     }
@@ -446,7 +487,7 @@ private func elevenLabsValidateTranscriptionResponse(_ raw: JSONValue) throws {
         guard let type = word["type"]?.stringValue, ["word", "spacing", "audio_event"].contains(type) else {
             throw AIError.invalidResponse(provider: "elevenlabs.transcription", message: "ElevenLabs transcription response words[\(index)].type is invalid.")
         }
-        for key in ["start", "end"] {
+        for key in ["start", "end", "logprob"] {
             if let value = word[key], value != .null, value.doubleValue == nil {
                 throw AIError.invalidResponse(provider: "elevenlabs.transcription", message: "ElevenLabs transcription response words[\(index)].\(key) must be a number or null.")
             }
